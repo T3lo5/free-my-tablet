@@ -439,6 +439,9 @@ public class HomeView extends View implements Choreographer.FrameCallback {
     /** Called when the person taps the sync button. */
     public Runnable onSyncTap;
 
+    /** Called when the person taps the study button. */
+    public Runnable onStudyTap;
+
     /** Called when the person holds the home screen (the settings). */
     public Runnable onLongPress;
 
@@ -486,7 +489,32 @@ public class HomeView extends View implements Choreographer.FrameCallback {
     }
 
     /** The small buttons at the bottom: the sync (left) and all the apps (right). */
+    private void drawStudyButton(Canvas c) {
+        float r = dp(26);
+        float cx = w - dp(30) - r;
+        // sits above the sync button row
+        float cy = noteTop - dp(86) - r;
+        panel.setColor(Ui.veil());
+        c.drawCircle(cx, cy, r, panel);
+        rim.setColor(Ui.rim());
+        c.drawCircle(cx, cy, r, rim);
+        label.setColor(Ui.ink());
+        label.setTextAlign(Paint.Align.CENTER);
+        label.setTextSize(dp(11));
+        c.drawText("study", cx, cy + dp(4), label);
+        label.setTextAlign(Paint.Align.LEFT);
+    }
+
+    private boolean hitStudyButton(float x, float y) {
+        float r = dp(26);
+        float cx = w - dp(30) - r;
+        float cy = noteTop - dp(86) - r;
+        float dx = x - cx, dy = y - cy;
+        return dx * dx + dy * dy <= (r + dp(6)) * (r + dp(6));
+    }
+
     private void drawButtons(Canvas c) {
+        drawStudyButton(c);
         drawRoundButton(c, dp(24) + dp(22), h - dp(24) - dp(22), "sync");
         drawRoundButton(c, w / 2f, h - dp(24) - dp(22), "note");   // the note of the day
         drawRoundButton(c, w - dp(24) - dp(22), h - dp(24) - dp(22), "apps");
@@ -711,6 +739,11 @@ public class HomeView extends View implements Choreographer.FrameCallback {
             invalidate();
             startAnimation();
             overlayChanged();
+            return;
+        }
+        if (hitStudyButton(x, y)) {
+            click.move();
+            if (onStudyTap != null) onStudyTap.run();
             return;
         }
         if (hitSyncButton(x, y)) {

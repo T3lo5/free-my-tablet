@@ -291,6 +291,41 @@ final class Vault {
     }
 
     /**
+     * Rotates the drill-of-the-day pointer (00 - Painel/next-drill.txt) and returns its vault path.
+     * Cycles through 20 drills, one per day, stored as "index|YYYY-MM-DD" so it changes once a day.
+     */
+    static String rotateDrill(android.content.Context context) {
+        final String pointer = "00 - Painel/next-drill.txt";
+        final int total = 20;
+        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                .format(new java.util.Date());
+        int idx = 0;
+        try {
+            String cur = read(context, pointer);
+            if (cur != null) {
+                String t = cur.trim();
+                String[] parts = t.split("\\|", 2);
+                if (parts.length == 2) {
+                    try { idx = Integer.parseInt(parts[0].trim()); } catch (Exception ignored) {}
+                    if (today.equals(parts[1].trim())) {
+                        // already rotated today
+                    } else {
+                        idx = (idx + 1) % total;
+                    }
+                } else {
+                    // legacy: plain text content, just advance
+                    try { idx = (Integer.parseInt(t.replaceAll("[^0-9].*", "")) + 1) % total; } catch (Exception ignored) {}
+                }
+            }
+        } catch (Exception ignored) {}
+        if (idx < 0 || idx >= total) idx = 0;
+        // ensure the target drill note exists (it should, but be safe)
+        String drillPath = String.format(java.util.Locale.US, "00 - Painel/Drills/drill-%02d.md", idx + 1);
+        ensure(context, pointer, idx + "|" + today);
+        return drillPath;
+    }
+
+    /**
      * The address that opens a note of the vault in the Obsidian. The slashes of the path stay slashes: the
      * Obsidian does not read a file whose path comes escaped.
      */

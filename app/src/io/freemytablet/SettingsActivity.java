@@ -159,10 +159,10 @@ public class SettingsActivity extends Activity {
 
         /** The lines of the main screen, in the order they are shown. */
         static final int HOME = 0, ON_SCREEN = 1, AREAS_ROW = 2, VAULT = 3, NOTE_FOLDER = 4, TODAY_NOTE = 5,
-                VAULT_SEARCH = 6, WEATHER = 7, WIDGET = 8, WIDGET_SIZE = 9, SYNC = 10, SPACE_ROW = 11,
-                PANEL_ROW = 12, GAIN_ROW = 13, TALKERS_ROW = 14, UPDATES_ROW = 15, EXPORT = 16, OFF = 17,
-                LANGUAGE = 18, THEME = 19, GUIDE = 20, ABOUT = 21;
-        static final int[] ROWS = {HOME, ON_SCREEN, AREAS_ROW, VAULT, NOTE_FOLDER, TODAY_NOTE, VAULT_SEARCH, WEATHER,
+                STUDY_HUB = 6, DRILLS_NOTE = 7, VAULT_SEARCH = 8, WEATHER = 9, WIDGET = 10, WIDGET_SIZE = 11, SYNC = 12, SPACE_ROW = 13,
+                PANEL_ROW = 14, GAIN_ROW = 15, TALKERS_ROW = 16, UPDATES_ROW = 17, EXPORT = 18, OFF = 19,
+                LANGUAGE = 20, THEME = 21, GUIDE = 22, ABOUT = 23;
+        static final int[] ROWS = {HOME, ON_SCREEN, AREAS_ROW, VAULT, NOTE_FOLDER, TODAY_NOTE, STUDY_HUB, DRILLS_NOTE, VAULT_SEARCH, WEATHER,
                 WIDGET, WIDGET_SIZE, SYNC, SPACE_ROW, PANEL_ROW, GAIN_ROW, TALKERS_ROW, UPDATES_ROW, EXPORT, OFF,
                 LANGUAGE, THEME, GUIDE, ABOUT};
 
@@ -238,6 +238,8 @@ public class SettingsActivity extends Activity {
                 case VAULT: return Ui.tr("Pasta do Obsidian", "Obsidian folder");
                 case NOTE_FOLDER: return Ui.tr("Pasta da nota", "Note folder");
                 case TODAY_NOTE: return Ui.tr("Abrir a nota de hoje", "Open today's note");
+                case STUDY_HUB: return Ui.tr("Abrir Study Hub (tablet)", "Open Study Hub (tablet)");
+                case DRILLS_NOTE: return Ui.tr("Abrir Drills de Prática", "Open Practice Drills");
                 case VAULT_SEARCH: return Ui.tr("Buscar no vault", "Search the vault");
                 case WEATHER: return Ui.tr("Card do tempo", "Weather card");
                 case WIDGET: return Ui.tr("Widget", "Widget");

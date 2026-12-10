@@ -147,6 +147,7 @@ public class HomeActivity extends Activity {
         getWindow().setBackgroundDrawable(null);
         home.onOutsideTap = this::hideKeyboard;
         home.onSyncTap = this::sync;
+        home.onStudyTap = this::openStudy;
         // Holding the empty home screen opens the settings (like holding the wallpaper of any launcher).
         home.onLongPress = () -> startActivity(new Intent(this, SettingsActivity.class));
         // A gaveta de apps é desenhada pelo canvas: o widget e o campo de nota ficariam por cima dela.
@@ -257,6 +258,27 @@ public class HomeActivity extends Activity {
         }, "today-note").start();
     }
 
+    private void openStudy() {
+        // Rotates the drill-of-the-day and opens it in Obsidian (offline, no HTML needed).
+        String vault = Prefs.vault();
+        if (vault.isEmpty()) {
+            home.notice(Ui.tr("Escolhe a pasta do Obsidian nas configurações primeiro.",
+                    "Choose the Obsidian folder in the settings first."));
+            return;
+        }
+        new Thread(() -> {
+            try {
+                String path = Vault.rotateDrill(this);
+                final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(Vault.obsidianUri(vault, path)));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                runOnUiThread(() -> startActivity(intent));
+            } catch (Exception e) {
+                AppLog.w("could not open study drill: " + e.getMessage());
+                runOnUiThread(() -> home.notice(Ui.tr("Não consegui abrir o drill.",
+                        "I couldn't open the drill.")));
+            }
+        }, "study-drill").start();
+    }
     /** The person tapped a work area: the row of apps changes. */
     private void chooseArea(int index) {
         Prefs.setArea(index);
