@@ -259,7 +259,7 @@ public class HomeActivity extends Activity {
     }
 
     private void openStudy() {
-        // Rotates the drill-of-the-day and opens it in Obsidian (offline, no HTML needed).
+        // Opens the offline Study Hub (HTML) in the browser. Rotates the drill-of-the-day too.
         String vault = Prefs.vault();
         if (vault.isEmpty()) {
             home.notice(Ui.tr("Escolhe a pasta do Obsidian nas configurações primeiro.",
@@ -267,17 +267,32 @@ public class HomeActivity extends Activity {
             return;
         }
         new Thread(() -> {
-            try {
-                String path = Vault.rotateDrill(this);
-                final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(Vault.obsidianUri(vault, path)));
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                runOnUiThread(() -> startActivity(intent));
-            } catch (Exception e) {
-                AppLog.w("could not open study drill: " + e.getMessage());
-                runOnUiThread(() -> home.notice(Ui.tr("Não consegui abrir o drill.",
-                        "I couldn't open the drill.")));
-            }
-        }, "study-drill").start();
+            try { Vault.rotateDrill(this); } catch (Exception ignored) {}   // keep the drill-of-the-day fresh
+            final android.net.Uri hub = Vault.uri(this, "Study Hub - Tablet.html");
+            runOnUiThread(() -> {
+                if (hub == null) {
+                    home.notice(Ui.tr("Não achei o Study Hub no vault.", "Study Hub not found in the vault."));
+                    return;
+                }
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(hub, "text/html");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(Intent.createChooser(i, Ui.tr("Abrir estudo", "Open study")));
+                } catch (Exception e) {
+                    AppLog.w("could not open study hub: " + e.getMessage());
+                    // fallback: open the drill note in Obsidian
+                    try {
+                        String uri = Vault.obsidianUri(Prefs.vault(), Vault.read(this, "00 - Painel/next-drill.txt"));
+                        Intent o = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+                        o.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(o);
+                    } catch (Exception ignored) {
+                        home.notice(Ui.tr("Não consegui abrir o estudo.", "I couldn't open the study."));
+                    }
+                }
+            });
+        }, "study-open").start();
     }
     /** The person tapped a work area: the row of apps changes. */
     private void chooseArea(int index) {

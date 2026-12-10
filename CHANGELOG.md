@@ -2,6 +2,12 @@
 
 Everything that changed, newest first.
 
+## v1.19
+
+- **The "study" button opens the Study Hub (HTML) in the browser.** It rotates the drill of the day,
+  then opens `Study Hub - Tablet.html` from the vault (offline, local file) so the quiz/recall/5-min
+  mode is one tap away. Falls back to the drill note if the hub file is missing.
+
 ## v1.18
 
 - **A "study" button on the home screen opens the drill of the day in Obsidian.** One tap rotates

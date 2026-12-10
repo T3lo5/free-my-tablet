@@ -397,13 +397,25 @@ final class Vault {
         }
     }
 
+    /** The content URI of a file in the vault, or null. */
+    static Uri uri(Context c, String name) {
+        String tree = Prefs.vault();
+        if (tree.isEmpty()) return null;
+        try {
+            Uri root = Uri.parse(tree);
+            return find(c.getContentResolver(), root, DocumentsContract.getTreeDocumentId(root), name);
+        } catch (Exception e) {
+            AppLog.w("could not find " + name + ": " + e.getMessage());
+            return null;
+        }
+    }
+
     /** Reads a file of the vault (the log of the sync), or null. */
     static String read(Context c, String name) {
         String tree = Prefs.vault();
         if (tree.isEmpty()) return null;
         try {
-            Uri root = Uri.parse(tree);
-            Uri file = find(c.getContentResolver(), root, DocumentsContract.getTreeDocumentId(root), name);
+            Uri file = uri(c, name);
             if (file == null) {
                 AppLog.w("the file is not in the vault: " + name);
                 return null;
