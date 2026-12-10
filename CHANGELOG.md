@@ -2,6 +2,12 @@
 
 Everything that changed, newest first.
 
+## v1.18
+
+- **A "study" button on the home screen opens the drill of the day in Obsidian.** One tap rotates
+  `00 - Painel/next-drill.txt` once a day across the 20 drills and opens it in the configured vault.
+  If the vault is not chosen or Obsidian is missing, it says so instead of failing silent.
+
 ## v1.17
 
 - **The quick note stopped erasing the day's earlier notes.** The file of the day was opened in a mode that
